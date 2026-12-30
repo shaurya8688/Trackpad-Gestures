@@ -7,6 +7,7 @@ concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   publish:
     runs-on: macos-latest
+    timeout-minutes: 20
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
@@ -28,19 +29,20 @@ jobs:
           security import key.p12 -k ci.keychain -P trackpad -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci ci.keychain >/dev/null
           security list-keychains -d user -s ci.keychain login.keychain
-          security find-certificate -p ci.keychain > cert.pem
-          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain cert.pem
           rm key.p12
-          security find-identity -v -p codesigning ci.keychain
+          # Not trusted on purpose: nobody else's Mac trusts this certificate either, so the tests match real life.
+          ID="$(security find-identity -p codesigning ci.keychain | grep -oE '[0-9A-F]{40}' | head -1)"
+          [ -n "$ID" ] || { echo "::error::No signing certificate found in SIGNING_KEY"; exit 1; }
+          echo "SIGN_ID=$ID" >> "$GITHUB_ENV"
       - name: Build
         run: |
-          scripts/build.sh "$(cat VERSION)" "${{ steps.pages.outputs.base_url }}/" "Trackpad Gestures" build
+          scripts/build.sh "$(cat VERSION)" "${{ steps.pages.outputs.base_url }}/" "$SIGN_ID" build
           cp -R site build/web
           sed -i "" "s/{{VERSION}}/$(cat VERSION)/g" build/web/index.html
           scripts/package.sh build "$(cat VERSION)" "$(cat NOTES.txt)" build/web
       - name: Test a real update
-        env: { UNTRUST: 'sudo security remove-trusted-cert -d "$RUNNER_TEMP/cert.pem"' }
-        run: scripts/test-update.sh "Trackpad Gestures"
+        timeout-minutes: 3
+        run: scripts/test-update.sh "$SIGN_ID"
       - uses: actions/upload-pages-artifact@v5
         with: { path: build/web }
       - id: deploy

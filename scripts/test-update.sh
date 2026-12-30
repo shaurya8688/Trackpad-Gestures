@@ -11,8 +11,6 @@ mkdir "$T/mac" "$T/new" "$T/bad"
 scripts/build.sh 0.9 "$URL" "$SIGN" "$T/mac"
 scripts/build.sh 0.10 "$URL" "$SIGN" "$T/new"
 scripts/build.sh 0.11 "$URL" - "$T/bad"
-# Everyone else's Mac does not trust our certificate, so stop trusting it here too.
-[ -z "${UNTRUST:-}" ] || eval "$UNTRUST"
 
 echo "1. A stranger's app is refused"
 scripts/package.sh "$T/bad" 0.11 "bad" "$T/web"
