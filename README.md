@@ -22,4 +22,5 @@ if it is lost, everyone must download the app again by hand.
 ## Files
 
 - `app/` the app, `site/` the website, `scripts/` building and testing
+- `web/scene.js` is the 3D laptop on the website. After changing it, run `web/build.sh`
 - `VERSION` and `NOTES.txt` are what the Update button shows

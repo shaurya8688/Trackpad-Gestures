@@ -2,3 +2,4 @@
 build/
 *.p12
 signing-key*
+node_modules/
