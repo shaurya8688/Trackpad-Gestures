@@ -4,6 +4,7 @@
 #include <dlfcn.h>
 #include "gesture.h"
 #include "update.h"
+#include "extras.h"
 
 typedef struct { float x, y, vx, vy; } MTVec;
 typedef struct {
@@ -140,7 +141,7 @@ static void postKey(int code, unsigned long long flags) {
 // Sets the built-in screen directly, one sixteenth at a time like the keys. Other screens get the key press.
 static int (*dsGet)(CGDirectDisplayID, float *);
 static int (*dsSet)(CGDirectDisplayID, float);
-static void stepBrightness(BOOL up) {
+static double stepBrightness(BOOL up) {      // returns the new level, or -1 when only a key was pressed
     static BOOL loaded;
     if (!loaded) {
         loaded = YES;
@@ -156,10 +157,11 @@ static void stepBrightness(BOOL up) {
     for (uint32_t i = 0; i < n; i++) {
         float now = 0;
         if (!CGDisplayIsBuiltin(ids[i]) || !dsGet || !dsSet || dsGet(ids[i], &now)) continue;
-        float next = now + (up ? 0.0625f : -0.0625f);
-        if (dsSet(ids[i], fminf(1, fmaxf(0.02f, next))) == 0) return;   // never fully black
+        float next = fminf(1, fmaxf(0.02f, now + (up ? 0.0625f : -0.0625f)));   // never fully black
+        if (dsSet(ids[i], next) == 0) return next;
     }
     postMediaKey(up ? 2 : 3);
+    return -1;
 }
 
 #define CMD   kCGEventFlagMaskCommand
@@ -172,7 +174,8 @@ static NSArray *tapActions(void) {
         @[@"prev", @"Previous song"], @[@"mute", @"Mute / unmute"],
         @[@"shot", @"Screenshot: full screen"], @[@"shotarea", @"Screenshot: select an area"],
         @[@"shottool", @"Screenshot and recording tool"], @[@"mission", @"Mission Control"],
-        @[@"lock", @"Lock screen"] ];
+        @[@"lock", @"Lock screen"], @[@"winleft", @"Window: left half"], @[@"winright", @"Window: right half"],
+        @[@"winfull", @"Window: fill the screen"], @[@"copy", @"Copy"], @[@"paste", @"Paste"] ];
 }
 static NSArray *slideActions(void) {
     return @[ @[@"none", @"Do nothing"], @[@"volume", @"Volume"], @[@"brightness", @"Screen brightness"] ];
@@ -184,6 +187,11 @@ static NSString *labelFor(NSString *action) {
     if ([action hasPrefix:@"key:"])
         return [@"Press " stringByAppendingString:
             [[action componentsSeparatedByString:@"\t"] lastObject]];
+    if ([action hasPrefix:@"site:"]) {
+        NSString *h = [[NSURL URLWithString:[action substringFromIndex:5]] host];
+        return [@"Open " stringByAppendingString:h ? h : @"website"];
+    }
+    if ([action hasPrefix:@"cut:"]) return [@"Run " stringByAppendingString:[action substringFromIndex:4]];
     for (NSArray *a in tapActions()) if ([a[0] isEqualToString:action]) return a[1];
     return action;
 }
@@ -198,6 +206,14 @@ static void runAction(NSString *a) {
         NSArray *p = [[[a componentsSeparatedByString:@"\t"] firstObject] componentsSeparatedByString:@":"];
         if (p.count == 3) postKey([p[1] intValue], (unsigned long long)[p[2] longLongValue]);
     }
+    else if ([a hasPrefix:@"site:"]) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:[a substringFromIndex:5]]];
+    else if ([a hasPrefix:@"cut:"])
+        [NSTask launchedTaskWithLaunchPath:@"/usr/bin/shortcuts" arguments:@[ @"run", [a substringFromIndex:4] ]];
+    else if ([a isEqualToString:@"winleft"])  snapWindow(0, 0.5);
+    else if ([a isEqualToString:@"winright"]) snapWindow(0.5, 0.5);
+    else if ([a isEqualToString:@"winfull"])  snapWindow(0, 1);
+    else if ([a isEqualToString:@"copy"])     postKey(8, CMD);
+    else if ([a isEqualToString:@"paste"])    postKey(9, CMD);
     else if ([a isEqualToString:@"play"])     postMediaKey(16);
     else if ([a isEqualToString:@"next"])     postMediaKey(17);
     else if ([a isEqualToString:@"prev"])     postMediaKey(18);
@@ -285,6 +301,7 @@ static void connectPads(void) {
         @"zone6": @"prev", @"zone7": @"play", @"zone8": @"next", @"extra": @"none",
         @"draw0": @"shot", @"draw1": @"none", @"draw2": @"none", @"draw3": @"none",
         @"slideFingers": @1, @"tapFingers": @3, @"extraFingers": @4, @"shapeFingers": @2,
+        @"messages": @YES, @"clicks": @YES, @"pausedApps": @[],
         @"speed": @6, @"edgeWidth": @8, @"tapTime": @35, @"circleMin": @18 };
 }
 - (void)importOldSettings {                 // keep the choices made in earlier versions
@@ -310,9 +327,29 @@ static void connectPads(void) {
     } else if (i == 0) circleShape(&s);
     return s;
 }
+// Paused apps are saved as "bundle id<tab>name".
+- (BOOL)pausedIn:(NSString *)bundle {
+    for (NSString *p in [[NSUserDefaults standardUserDefaults] arrayForKey:@"pausedApps"])
+        if (bundle && [[[p componentsSeparatedByString:@"\t"] firstObject] isEqualToString:bundle]) return YES;
+    return NO;
+}
+- (void)pause:(BOOL)on bundle:(NSString *)bundle name:(NSString *)name {
+    if (!bundle) return;
+    NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
+    NSMutableArray *a = [NSMutableArray array];
+    for (NSString *p in [d arrayForKey:@"pausedApps"])
+        if (![[[p componentsSeparatedByString:@"\t"] firstObject] isEqualToString:bundle]) [a addObject:p];
+    if (on) [a addObject:[NSString stringWithFormat:@"%@\t%@", bundle, name ? name : bundle]];
+    [d setObject:a forKey:@"pausedApps"];
+    [self readSettings];
+}
+- (void)switchedApp:(NSNotification *)n {
+    enabled = [[NSUserDefaults standardUserDefaults] boolForKey:@"enabled"]
+        && ![self pausedIn:[[NSWorkspace sharedWorkspace] frontmostApplication].bundleIdentifier];
+}
 - (void)readSettings {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
-    enabled = [d boolForKey:@"enabled"];
+    enabled = [d boolForKey:@"enabled"] && ![self pausedIn:[[NSWorkspace sharedWorkspace] frontmostApplication].bundleIdentifier];
     Config *c = cfg == &cfgs[0] ? &cfgs[1] : &cfgs[0];
     c->rightEdge = ![[d stringForKey:@"slideRight"] isEqualToString:@"none"];
     c->leftEdge  = ![[d stringForKey:@"slideLeft"] isEqualToString:@"none"];
@@ -357,13 +394,16 @@ static void connectPads(void) {
     connectPads();
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(woke:)
         name:NSWorkspaceDidWakeNotification object:nil];
+    [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(switchedApp:)
+        name:NSWorkspaceDidActivateApplicationNotification object:nil];
     [self lookForUpdate:NO];
     [NSTimer scheduledTimerWithTimeInterval:6 * 3600 target:self selector:@selector(timedLook:) userInfo:nil repeats:YES];
     NSString *now = infoValue(@"CFBundleShortVersionString"), *before = [d stringForKey:@"installing"];
     if (before) {
         [d removeObjectForKey:@"installing"];
         if ([before isEqualToString:now]) tell([@"Updated to version " stringByAppendingString:now], [d stringForKey:@"installingNotes"]);
-    }
+    } else if (![d boolForKey:@"welcomed"]) [self showSettings:nil];      // first time: show where everything is
+    [d setBool:YES forKey:@"welcomed"];
 }
 // ---- Updates ----
 - (void)timedLook:(NSTimer *)t { [self lookForUpdate:NO]; }
@@ -420,8 +460,12 @@ static void connectPads(void) {
         BOOL left = g >= G_LEFT_UP, up = g == G_RIGHT_UP || g == G_LEFT_UP;
         NSString *a = [d stringForKey:left ? @"slideLeft" : @"slideRight"];
         if ([a isEqualToString:@"volume"]) postMediaKey(up ? 0 : 1);
-        else if ([a isEqualToString:@"brightness"]) stepBrightness(up);
+        else if ([a isEqualToString:@"brightness"]) {
+            double level = stepBrightness(up);
+            if (level >= 0) showHud(@"Brightness", level);
+        }
         else return;
+        click();
         self.last = [NSString stringWithFormat:@"%@ edge slide %@ → %@", left ? @"left" : @"right",
             up ? @"up" : @"down", a];
     } else {
@@ -437,6 +481,11 @@ static void connectPads(void) {
             name = [NSString stringWithFormat:@"drawing %d", (int)(g - G_SHAPE) + 1];
         }
         NSString *a = [d stringForKey:key];
+        if (![a isEqualToString:@"none"]) {
+            click();
+            // no message for screenshots (it would be in the picture) or for locking (nobody would see it)
+            if (![a hasPrefix:@"shot"] && ![a isEqualToString:@"lock"]) showHud(labelFor(a), -1);
+        }
         runAction(a);
         self.last = [NSString stringWithFormat:@"%@ → %@", name, labelFor(a)];
     }
@@ -457,10 +506,12 @@ static void connectPads(void) {
     NSString *now = [[NSUserDefaults standardUserDefaults] stringForKey:key];
     BOOL slide = [key hasPrefix:@"slide"];
     NSMutableArray *all = [(slide ? slideActions() : tapActions()) mutableCopy];
-    if ([now hasPrefix:@"app:"] || [now hasPrefix:@"key:"]) [all addObject:@[ now, labelFor(now) ]];
+    if ([now hasPrefix:@"app:"] || [now hasPrefix:@"key:"] || [now hasPrefix:@"site:"] || [now hasPrefix:@"cut:"]) [all addObject:@[ now, labelFor(now) ]];
     if (!slide) {
         [all addObject:@[ @"pickapp", @"Open an app…" ]];
-        [all addObject:@[ @"pickkey", @"Keyboard shortcut…" ]];
+        [all addObject:@[ @"picksite", @"Open a website…" ]];
+        [all addObject:@[ @"pickcut", @"Run a Shortcut…" ]];
+        [all addObject:@[ @"pickkey", @"Press keys…" ]];
     }
     [p removeAllItems];
     for (NSArray *a in all) {
@@ -473,6 +524,8 @@ static void connectPads(void) {
 - (void)picked:(NSPopUpButton *)p {
     NSString *a = p.selectedItem.representedObject;
     if ([a isEqualToString:@"pickapp"]) a = [self chooseApp];
+    else if ([a isEqualToString:@"picksite"]) a = chooseSite();
+    else if ([a isEqualToString:@"pickcut"]) a = chooseShortcut();
     else if ([a isEqualToString:@"pickkey"]) a = [self recordShortcut];
     if (a) [[NSUserDefaults standardUserDefaults] setObject:a forKey:p.identifier];
     [self fillPopup:p];
@@ -660,6 +713,32 @@ static void connectPads(void) {
         y -= 44;
     }
 
+    [self startPage:@"General"];
+    [self check:@"Show a message on screen for each gesture" key:@"messages" y:348];
+    [self check:@"Feel a small click in the trackpad" key:@"clicks" y:314];
+    NSButton *login = [self check:@"Open at login" key:nil y:280];
+    login.state = [[NSFileManager defaultManager] fileExistsAtPath:[self agentPath]] ? NSControlStateValueOn : NSControlStateValueOff;
+    login.action = @selector(toggleLogin:);
+    [self label:@"Pause gestures in these apps" frame:NSMakeRect(16, 226, 400, 20) bold:YES];
+    NSArray *paused = [[NSUserDefaults standardUserDefaults] arrayForKey:@"pausedApps"];
+    NSMutableArray *pausedNames = [NSMutableArray array];
+    for (NSString *p in paused) [pausedNames addObject:[[p componentsSeparatedByString:@"\t"] lastObject]];
+    NSTextField *list = [self label:paused.count ? [pausedNames componentsJoinedByString:@", "] : @"None. Add games or drawing apps where a gesture could get in the way."
+        frame:NSMakeRect(16, 176, 600, 42) bold:NO];
+    list.textColor = [NSColor secondaryLabelColor];
+    [self button:@"Add an app…" frame:NSMakeRect(12, 136, 130, 32) action:@selector(addPaused:)];
+    if (paused.count) {
+        NSPopUpButton *q2 = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(148, 139, 220, 26) pullsDown:YES];
+        [q2 addItemWithTitle:@"Remove…"];
+        for (NSUInteger i = 0; i < paused.count; i++) {
+            NSMenuItem *m = [[NSMenuItem alloc] initWithTitle:pausedNames[i] action:NULL keyEquivalent:@""];
+            m.representedObject = [[paused[i] componentsSeparatedByString:@"\t"] firstObject];
+            [q2.menu addItem:m];
+        }
+        q2.target = self; q2.action = @selector(removePaused:);
+        [self.page addSubview:q2];
+    }
+
     self.page = content;
     self.lastLabel = [self label:[@"Last gesture: " stringByAppendingString:self.last]
         frame:NSMakeRect(20, 20, 310, 20) bold:NO];
@@ -667,6 +746,38 @@ static void connectPads(void) {
     [self showUpdate];
     [self button:@"Reset to defaults" frame:NSMakeRect(510, 13, 156, 32) action:@selector(resetAll:)];
     [self.tabs selectTabViewItemAtIndex:open];
+}
+- (NSButton *)check:(NSString *)title key:(NSString *)key y:(CGFloat)y {
+    NSButton *b = [[NSButton alloc] initWithFrame:NSMakeRect(16, y, 500, 24)];
+    [b setButtonType:NSButtonTypeSwitch];
+    b.title = title; b.identifier = key; b.target = self; b.action = @selector(checked:);
+    if (key) b.state = [[NSUserDefaults standardUserDefaults] boolForKey:key] ? NSControlStateValueOn : NSControlStateValueOff;
+    [self.page addSubview:b];
+    return b;
+}
+- (void)checked:(NSButton *)b {
+    [[NSUserDefaults standardUserDefaults] setBool:b.state == NSControlStateValueOn forKey:b.identifier];
+    if (b.state != NSControlStateValueOn) return;
+    if ([b.identifier isEqualToString:@"messages"]) showHud(@"Like this", -1); else click();
+}
+- (void)addPaused:(id)b {
+    NSOpenPanel *o = [NSOpenPanel openPanel];
+    o.directoryURL = [NSURL fileURLWithPath:@"/Applications"];
+    o.message = @"Gestures will do nothing while this app is in front";
+    if ([o runModal] != NSModalResponseOK || !o.URL) return;
+    NSString *bundle = [[NSBundle bundleWithURL:o.URL] bundleIdentifier];
+    if (!bundle) { tell(@"That is not an app", @"Choose something from your Applications folder."); return; }
+    [self pause:YES bundle:bundle name:[[o.URL lastPathComponent] stringByDeletingPathExtension]];
+    [self performSelector:@selector(buildSettings) withObject:nil afterDelay:0];
+}
+- (void)removePaused:(NSPopUpButton *)p {
+    [self pause:NO bundle:p.selectedItem.representedObject name:nil];
+    [self performSelector:@selector(buildSettings) withObject:nil afterDelay:0];
+}
+- (void)pauseHere:(NSMenuItem *)i {
+    NSRunningApplication *f = i.representedObject;
+    [self pause:![self pausedIn:f.bundleIdentifier] bundle:f.bundleIdentifier name:f.localizedName];
+    if (self.window) [self performSelector:@selector(buildSettings) withObject:nil afterDelay:0];
 }
 - (void)resetAll:(id)s {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
@@ -805,6 +916,13 @@ static void connectPads(void) {
     [menu addItem:[NSMenuItem separatorItem]];
     [self add:@"Settings…" to:menu action:@selector(showSettings:)];
     [self add:@"Gestures on" key:@"enabled" to:menu];
+    NSRunningApplication *front = [[NSWorkspace sharedWorkspace] frontmostApplication];
+    if (front.bundleIdentifier && ![front.bundleIdentifier isEqualToString:[[NSBundle mainBundle] bundleIdentifier]]) {
+        NSMenuItem *p = [self add:[@"Pause in " stringByAppendingString:front.localizedName ? front.localizedName : @"this app"]
+            to:menu action:@selector(pauseHere:)];
+        p.representedObject = front;
+        p.state = [self pausedIn:front.bundleIdentifier] ? NSControlStateValueOn : NSControlStateValueOff;
+    }
     [menu addItem:[NSMenuItem separatorItem]];
     NSMenuItem *login = [self add:@"Open at login" to:menu action:@selector(toggleLogin:)];
     login.state = [[NSFileManager defaultManager] fileExistsAtPath:[self agentPath]]
@@ -839,6 +957,10 @@ static void connectPads(void) {
 - (void)quit:(id)s { [NSApp terminate:nil]; }
 @end
 
+#ifdef PICTURES
+#include "pictures.h"
+#endif
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc > 1 && !strcmp(argv[1], "--update")) {     // the same update without a window, used by the tests
@@ -849,6 +971,10 @@ int main(int argc, char **argv) {
         }
         app = [[App alloc] init];
         [NSApplication sharedApplication];
+#ifdef PICTURES                               // test build: prints pictures of the windows and quits
+        takePictures();
+        return 0;
+#endif
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
         [NSApp setDelegate:app];
         [NSApp run];

@@ -5,7 +5,7 @@ VERSION=$1 URL=$2 SIGN=$3 OUT=$4
 cd "$(dirname "$0")/.."
 APP="$OUT/Trackpad Gestures.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-xcrun clang -O2 -fobjc-arc -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
+xcrun clang -O2 -fobjc-arc ${EXTRA:-} -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
   -framework Cocoa -framework ApplicationServices -framework Security \
   app/main.m -o "$APP/Contents/MacOS/TrackpadGestures"
 SET="$(mktemp -d)/icon.iconset"; mkdir "$SET"
