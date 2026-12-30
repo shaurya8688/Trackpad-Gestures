@@ -1,0 +1,45 @@
+name: Build the app and publish the website
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: macos-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Test the gestures
+        run: clang -O2 app/test.c -Iapp -o "$RUNNER_TEMP/t" && "$RUNNER_TEMP/t"
+      - name: Load the signing key
+        env: { KEY: "${{ secrets.SIGNING_KEY }}" }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Add the SIGNING_KEY secret first (see README)"; exit 1; }
+          cd "$RUNNER_TEMP"
+          echo "$KEY" | base64 --decode > key.p12
+          security create-keychain -p ci ci.keychain
+          security set-keychain-settings ci.keychain
+          security unlock-keychain -p ci ci.keychain
+          security import key.p12 -k ci.keychain -P trackpad -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci ci.keychain >/dev/null
+          security list-keychains -d user -s ci.keychain login.keychain
+          security find-certificate -p ci.keychain > cert.pem
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain cert.pem
+          rm key.p12
+          security find-identity -v -p codesigning ci.keychain
+      - name: Build
+        run: |
+          scripts/build.sh "$(cat VERSION)" "${{ steps.pages.outputs.base_url }}/" "Trackpad Gestures" build
+          cp -R site build/web
+          sed -i "" "s/{{VERSION}}/$(cat VERSION)/g" build/web/index.html
+          scripts/package.sh build "$(cat VERSION)" "$(cat NOTES.txt)" build/web
+      - name: Test a real update
+        env: { UNTRUST: 'sudo security remove-trusted-cert -d "$RUNNER_TEMP/cert.pem"' }
+        run: scripts/test-update.sh "Trackpad Gestures"
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: build/web }
+      - id: deploy
+        uses: actions/deploy-pages@v5

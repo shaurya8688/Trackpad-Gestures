@@ -1,0 +1,4 @@
+.DS_Store
+build/
+*.p12
+signing-key*

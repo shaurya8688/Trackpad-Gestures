@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackpad Gestures for Mac</title>
+<meta name="description" content="A free Mac app. Slide, tap and draw on your trackpad to control volume, music, screenshots, brightness and more.">
+<meta property="og:title" content="Trackpad Gestures for Mac">
+<meta property="og:description" content="Slide, tap and draw on your trackpad to control your Mac. Free.">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Familjen;src:url(font.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--deep:#02222e;--teal:#0c4452;--metal:#d5dbdb;--ink:#0a2731;--soft:#3f5a63;--coral:#db5a2c;--line:#b4bfc1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--metal);color:var(--ink);font:18px/1.55 Familjen,system-ui,sans-serif}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.top{background:radial-gradient(60% 80% at 4% 0,#5f98a6 0,#1d5a69 38%,transparent 75%),linear-gradient(120deg,var(--teal),var(--deep) 60%);color:#eef4f4}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:72px;padding-bottom:84px}
+h1{font-size:clamp(42px,5.4vw,70px);line-height:1;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+.lead{font-size:20px;margin:22px 0 30px;max-width:34ch;color:#dbe8e9}
+.get{display:inline-block;background:var(--coral);color:#fff;font-weight:700;font-size:20px;text-decoration:none;padding:15px 26px;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0002,0 2px 0 #7b2c12}
+.get:hover{background:#c94f24}
+.get:active{transform:translateY(2px);box-shadow:inset 0 2px 3px #0004}
+.small{font-size:16px;margin-top:16px;color:#bcd2d5}
+.pad{position:relative;aspect-ratio:1507/972;border-radius:3.6% / 5.6%;background:url(pad.jpg) center/100% 100%;touch-action:none;cursor:crosshair;overflow:hidden;user-select:none;-webkit-user-select:none;color:var(--ink)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-weight:700;font-size:clamp(20px,2.7vw,34px);line-height:1.15;letter-spacing:-.02em;pointer-events:none;width:72%}
+.bar{height:8px;border-radius:4px;background:#0a273130;margin:14px auto 0;width:60%;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral)}
+.edge{position:absolute;right:3.5%;top:14%;bottom:14%;width:5px;border-radius:3px;background:#0a273133;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:f .5s}
+@keyframes f{0%{opacity:.95}100%{opacity:0}}
+.try{margin-top:16px;color:#bcd2d5;font-size:16px}
+section{padding:84px 0}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}
+.does{border-top:1px solid var(--line)}
+.does div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.does dt{font-weight:700;font-size:20px;line-height:1.35}
+.does dd{color:var(--soft)}
+.steps{background:#eef1f0}
+ol{list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:0 0 30px 58px}
+ol li:last-child{padding-bottom:0}
+ol li:before{content:counter(s);position:absolute;left:0;top:-3px;font-size:34px;line-height:1;font-weight:700;color:var(--coral)}
+li b{display:block;font-size:20px;line-height:1.35}
+li span{color:var(--soft);display:block;max-width:62ch}
+.why{margin-top:20px;color:var(--soft);max-width:40ch}
+.up{background:var(--deep);color:#eef4f4}
+.up p{color:#bcd2d5;max-width:58ch}
+.up p+p{margin-top:16px}
+footer{padding:36px 0;color:var(--soft);font-size:16px}
+footer .wrap{display:flex;gap:12px 32px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr);gap:36px}.hero{padding-top:48px;padding-bottom:56px}section{padding:60px 0}}
+@media(max-width:520px){.wrap{padding:0 20px}.does div{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap hero">
+  <div>
+    <h1>Your trackpad can do more than click</h1>
+    <p class="lead">Slide, tap or draw on it to change the volume, control music, take a screenshot or lock your Mac.</p>
+    <a class="get" href="Trackpad-Gestures-{{VERSION}}.zip" download>Download for Mac, free</a>
+    <p class="small">Version {{VERSION}}. Needs macOS 11 or newer. <a href="#install">How to install</a></p>
+  </div>
+  <div>
+    <div class="pad" id="pad" role="img" aria-label="A trackpad you can try with your mouse or finger">
+      <canvas id="ink"></canvas><div class="edge"></div>
+      <div class="hud" id="hud" aria-live="polite">Draw a circle here</div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <p class="try">Try it: draw a circle, tap left, middle or right, or slide along the right edge.</p>
+  </div>
+</div></header>
+
+<main>
+<section><div class="wrap two">
+  <h2>What each gesture does is up to you</h2>
+  <dl class="does">
+    <div><dt>Slide along an edge</dt><dd>Turns the volume or the screen brightness up and down.</dd></div>
+    <div><dt>Tap one of nine areas</dt><dd>Previous song, play or pause, next song, or any action you pick for that spot.</dd></div>
+    <div><dt>Draw a shape</dt><dd>A circle takes a screenshot. Add three shapes of your own for other actions.</dd></div>
+    <div><dt>Open an app or press a shortcut</dt><dd>Any tap or shape can open an app, press a keyboard shortcut or lock the screen.</dd></div>
+    <div><dt>Choose your fingers</dt><dd>Set how many fingers each kind of gesture needs, and how sensitive it is.</dd></div>
+  </dl>
+</div></section>
+
+<section class="steps" id="install"><div class="wrap two">
+  <div>
+    <h2>Install it in two minutes</h2>
+    <p class="why">Step 3 is there because this free app has not been through Apple's paid developer check. You only do it once.</p>
+  </div>
+  <ol>
+    <li><b>Download and open the file</b><span>Double-click the download if your Mac does not unpack it by itself.</span></li>
+    <li><b>Drag Trackpad Gestures into Applications</b><span>It needs to be there to update itself.</span></li>
+    <li><b>Open it and approve it</b><span>Your Mac will say it cannot check the app. Click Done, then open System Settings, choose Privacy &amp; Security, scroll down and click Open Anyway.</span></li>
+    <li><b>Allow Accessibility</b><span>Turn on Trackpad Gestures when your Mac asks. The app needs this to press the volume, music and screenshot keys for you.</span></li>
+    <li><b>Look for ◉ in the menu bar</b><span>Click it, then Settings, to choose your gestures.</span></li>
+  </ol>
+</div></section>
+
+<section class="up"><div class="wrap two">
+  <h2>New versions install with one button</h2>
+  <div>
+    <p>When there is something new, the menu bar icon shows an arrow. Press Update: the app downloads the new version, replaces itself and opens again. Your settings stay as they were.</p>
+    <p>The app goes online only to look for a new version. Your touches, drawings and settings stay on your Mac.</p>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Made by Shaurya Verma</span><a href="https://github.com/shaurya8688/Trackpad-Gestures">See the code on GitHub</a></div></footer>
+
+<script>
+(function(){
+var pad=document.getElementById('pad'),cv=document.getElementById('ink'),hud=document.getElementById('hud'),flash=document.getElementById('flash');
+var g=cv.getContext('2d'),pts=null,vol=50,from=0,edge=false,playing=false,song=1,fade=0,lastY=0;
+function size(){var r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;g.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+function say(t,b){hud.textContent=t;if(b!=null){var e=document.createElement('div');e.className='bar';var i=document.createElement('i');i.style.width=b+'%';e.appendChild(i);hud.appendChild(e)}}
+function clear(){g.clearRect(0,0,cv.width,cv.height)}
+function draw(){clear();if(!pts||pts.length<2)return;g.strokeStyle='#db5a2c';g.lineWidth=9;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach(function(p,i){i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.stroke()}
+function at(e){var r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height}}
+pad.addEventListener('pointerdown',function(e){e.preventDefault();clearTimeout(fade);try{pad.setPointerCapture(e.pointerId)}catch(x){}var p=at(e);pts=[p];edge=p.x>p.w*.9;lastY=p.y;clear()});
+pad.addEventListener('pointermove',function(e){if(!pts)return;var p=at(e);
+  if(edge){vol=Math.max(0,Math.min(100,vol+(lastY-p.y)/p.h*130));lastY=p.y;pts.push(p);say('Volume '+Math.round(vol)+'%',vol);return}
+  pts.push(p);draw()});
+function end(){if(!pts)return;var q=pts,a=q[0],b=q[q.length-1],len=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,area=0;pts=null;
+  q.forEach(function(p,i){var n=q[(i+1)%q.length];if(i)len+=Math.hypot(p.x-q[i-1].x,p.y-q[i-1].y);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);area+=p.x*n.y-n.x*p.y});
+  var w=x1-x0,h=y1-y0;area=Math.abs(area)/2;
+  if(len<10){var c=Math.min(2,Math.floor(a.x/a.w*3));
+    if(c==1){playing=!playing;say(playing?'Play':'Pause')}else{song=Math.max(1,song+(c?1:-1));playing=true;say(c?'Next song':'Previous song')}return}
+  if(edge)return;
+  var closed=Math.hypot(a.x-b.x,a.y-b.y)<Math.max(w,h)*.45,round=area/(w*h||1);
+  if(Math.min(w,h)>a.h*.12&&closed&&round>.58&&round<.95){say('Screenshot taken');flash.classList.remove('on');void flash.offsetWidth;flash.classList.add('on')}
+  else say(Math.max(w,h)<a.h*.2?'Draw it bigger':'In the app, this can be your own shape');
+  fade=setTimeout(clear,900)}
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',function(){pts=null;clear()});
+})();
+</script>
+</body>
+</html>
