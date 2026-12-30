@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trackpad Gestures for Mac</title>
-<meta name="description" content="A free Mac app. Slide, tap and draw on your trackpad to control volume, music, screenshots, brightness and more.">
-<meta property="og:title" content="Trackpad Gestures for Mac">
-<meta property="og:description" content="Slide, tap and draw on your trackpad to control your Mac. Free.">
+<title>Trackpad Gestures for Mac: free app for volume, music and screenshots</title>
+<meta name="description" content="Free Mac app for custom trackpad gestures. Slide for volume and brightness, tap to play or skip songs, draw a circle for a screenshot. Try it in 3D.">
+<link rel="canonical" href="https://shaurya8688.github.io/Trackpad-Gestures/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shaurya8688.github.io/Trackpad-Gestures/">
+<meta property="og:title" content="Your trackpad can do more than click">
+<meta property="og:description" content="Free Mac app for custom trackpad gestures. Slide for volume and brightness, tap to play or skip songs, draw a circle for a screenshot. Try it in 3D.">
+<meta property="og:image" content="https://shaurya8688.github.io/Trackpad-Gestures/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#02222e">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Trackpad Gestures", "operatingSystem": "macOS 11 or newer", "applicationCategory": "UtilitiesApplication", "softwareVersion": "{{VERSION}}", "description": "Free Mac app for custom trackpad gestures. Slide for volume and brightness, tap to play or skip songs, draw a circle for a screenshot. Try it in 3D.", "url": "https://shaurya8688.github.io/Trackpad-Gestures/", "image": "https://shaurya8688.github.io/Trackpad-Gestures/share.jpg", "downloadUrl": "https://github.com/shaurya8688/Trackpad-Gestures/releases/download/v{{VERSION}}/Trackpad-Gestures-{{VERSION}}.zip", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Shaurya Verma", "url": "https://github.com/shaurya8688"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no trial, no account and no adverts."}}, {"@type": "Question", "name": "Will scrolling and clicking still work as normal?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The app tells your gestures apart from everyday scrolling and clicking, and you can change how sensitive it is."}}, {"@type": "Question", "name": "Which Macs does it work on?", "acceptedAnswer": {"@type": "Answer", "text": "Any Mac with macOS 11 or newer, with an Apple or Intel chip. It works with the built-in trackpad and Apple's Magic Trackpad."}}, {"@type": "Question", "name": "Why does my Mac say it cannot check the app?", "acceptedAnswer": {"@type": "Answer", "text": "Apple charges developers a yearly fee for that check, and this free app has not paid it. You approve the app once in System Settings, under Privacy & Security, with Open Anyway. The code is public, so anyone can read what it does."}}, {"@type": "Question", "name": "Does it collect anything about me?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your touches, drawings and settings stay on your Mac. The app goes online only to look for a new version."}}, {"@type": "Question", "name": "How do I turn off gestures in a game?", "acceptedAnswer": {"@type": "Answer", "text": "Click ◉ in the menu bar while the game is in front and choose Pause in that app."}}, {"@type": "Question", "name": "How do I remove it?", "acceptedAnswer": {"@type": "Answer", "text": "Quit it from the menu bar, then move Trackpad Gestures from Applications to the Bin."}}]}]</script>
 <link rel="icon" href="icon.png">
 <style>
 @font-face{font-family:Familjen;src:url(font.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -43,9 +51,36 @@ h2{font-size:clamp(34px,4.2vw,60px);line-height:1.02;letter-spacing:-.03em;font-
 .part p{font-size:21px;line-height:1.45;color:var(--mist);margin-top:22px;max-width:32ch}
 .part:first-child p.lead{margin-bottom:34px}
 .part p.small{font-size:16px;margin-top:34px}
-.tip{position:absolute;right:0;left:40%;bottom:26px;text-align:center;font-size:17px;color:var(--mist);transition:opacity .4s;pointer-events:none}
-.tip.gone{opacity:0}
+.tip{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .4s;z-index:1}
+.ready .tip{opacity:1}
+.tip span{display:block;position:relative;white-space:nowrap;background:#fff;color:var(--ink);font-weight:700;font-size:18px;line-height:1.2;padding:13px 20px;border-radius:14px;box-shadow:0 5px 0 #9fb3b7,0 18px 30px #000a;animation:nod 1.9s ease-in-out infinite}
+.tip span:before{content:"";position:absolute;left:50%;top:-7px;width:16px;height:16px;margin-left:-8px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.tip.yes span{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--rust),0 18px 30px #000a;animation:none}
+.tip.yes span:before{background:var(--coral)}
+@keyframes nod{0%,100%{transform:translateY(5px)}50%{transform:translateY(0)}}
+.sound{position:absolute;right:28px;bottom:28px;z-index:2;border:0;cursor:pointer;color:#eaf4f5;font-weight:700;font-size:17px;padding:13px 20px 13px 44px;border-radius:14px;background:linear-gradient(165deg,#2d6675,#134654);box-shadow:inset 0 1.5px 0 #7fb3bf,0 6px 0 #03171f,0 16px 24px #0008;transition:transform .12s,box-shadow .12s}
+.sound:before{content:"";position:absolute;left:19px;top:50%;margin-top:-8px;border-left:14px solid #ff9a70;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.sound[aria-pressed=true]:before{width:5px;height:16px;border:0;border-left:5px solid #ff9a70;border-right:5px solid #ff9a70;box-sizing:content-box;width:4px}
+.sound:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #7fb3bf,0 2px 0 #03171f}
+.flat .tip,.flat .sound{display:none}
 
+.fix{background:linear-gradient(#dfe5e5,#e6eaea);padding:120px 0}
+.fix h2{max-width:17ch;margin-bottom:56px}
+.fix ul{list-style:none}
+.fix li{display:grid;grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);gap:48px;align-items:center;padding:30px 0;border-top:1px solid #b9c5c7}
+.fix li:last-child{border-bottom:1px solid #b9c5c7}
+.fix .was{color:var(--soft);font-size:20px;line-height:1.45}
+.fix .now b{display:block;color:var(--ink);font-size:25px;line-height:1.15;letter-spacing:-.015em;margin-bottom:6px}
+.fix .now{color:var(--soft);font-size:18px}
+.fix .now a{white-space:nowrap;color:#a83c14;font-weight:700}
+.fix svg{display:block;width:168px;height:auto;overflow:visible;filter:drop-shadow(0 14px 12px #0a273145)}
+
+.faq{background:#cdd5d6;padding:110px 0 120px}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px}
+.faq details{border-top:1px solid #a7b5b8;padding:20px 0}
+.faq details:last-child{border-bottom:1px solid #a7b5b8}
+.faq summary{cursor:pointer;font-weight:700;font-size:21px;line-height:1.3}
+.faq details p{color:var(--soft);margin-top:10px;max-width:62ch}
 .steps{background:var(--metal);background:linear-gradient(#e6eaea,#cdd5d6);padding:120px 0 130px}
 .steps h2{max-width:14ch}
 .why{margin:20px 0 64px;color:var(--soft);max-width:56ch}
@@ -74,32 +109,48 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
  h1{font-size:clamp(38px,11vw,54px)}
  .pin{background:radial-gradient(110% 50% at 50% 26%,#1f6374 0,#0d4350 40%,transparent 78%),linear-gradient(170deg,#0a3a48,var(--deep) 62%)}
  .pin .still{background-image:url(still-tall.webp)}
- .tip{display:none}
+ .tip span{font-size:16px;padding:10px 15px}
+ .sound{right:auto;left:22px;top:18px;bottom:auto;font-size:15px;padding:10px 15px 10px 38px}.sound:before{left:15px}
+ .fix,.faq{padding:80px 0}.fix li{grid-template-columns:96px minmax(0,1fr);gap:8px 22px;align-items:start}.fix li .was{grid-column:1/-1;font-size:18px}.fix svg{width:96px}.fix .now b{font-size:21px}
+ .faq .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
  .steps,.up{padding:84px 0}.why{margin-bottom:44px}
  .up .wrap{grid-template-columns:minmax(0,1fr);gap:56px}
 }
 @media(max-width:460px){ol li{grid-template-columns:64px minmax(0,1fr);gap:20px}ol i{width:64px;height:64px;font-size:30px;border-radius:15px;box-shadow:inset 0 2px 0 #7fb3bf,0 8px 0 #05212b,0 20px 18px -4px #0a273166}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="stage" id="stage">
-  <div class="pin"><div class="still"></div><canvas id="view" role="img" aria-label="A 3D laptop. Its trackpad works: slide, tap or draw on it and the laptop's screen reacts."></canvas><p class="tip" id="tip">The trackpad works. Draw a circle on it.</p></div>
+  <div class="pin"><div class="still"></div><canvas id="view" role="img" aria-label="A 3D laptop. Its trackpad works: slide, tap or draw on it and the laptop's screen reacts."></canvas><div class="tip" id="tip"><span>Your turn: trace the circle</span></div><button class="sound" id="sound" type="button" aria-pressed="false">Play music</button></div>
   <div class="words">
     <div class="part"><div class="wrap"><div class="in">
       <h1>Your trackpad can do more than click</h1>
       <p class="lead">Slide, tap or draw on it to control your Mac. No keyboard shortcuts to remember.</p>
-      <a class="key" href="Trackpad-Gestures-{{VERSION}}.zip" download>Download for Mac, free</a>
+      <a class="key" href="https://github.com/shaurya8688/Trackpad-Gestures/releases/download/v{{VERSION}}/Trackpad-Gestures-{{VERSION}}.zip">Download for Mac, free</a>
       <p class="small">Version {{VERSION}}. Needs macOS 11 or newer. <a href="#install">How to install</a></p>
+      <p class="small count" id="count" hidden></p>
     </div></div></div>
-    <div class="part"><div class="wrap"><div class="in"><h2>Slide the edge for volume</h2><p>Run a finger up the right edge and it gets louder. Set the left edge to change the screen brightness.</p></div></div></div>
-    <div class="part"><div class="wrap"><div class="in"><h2>Tap to change the song</h2><p>Left goes back, the middle plays or pauses, right skips. The trackpad has nine areas, and you choose what each one does.</p></div></div></div>
-    <div class="part"><div class="wrap"><div class="in"><h2>Draw a circle, get a screenshot</h2><p>Draw it anywhere on the trackpad, in either direction. It does not need to be perfect.</p></div></div></div>
-    <div class="part"><div class="wrap"><div class="in"><h2>Make up your own shapes</h2><p>Draw a V to lock your Mac, or a Z to open an app or website. A shape can also snap a window to one side or run an Apple Shortcut.</p></div></div></div>
+    <div class="part" id="edge"><div class="wrap"><div class="in"><h2>Slide the edge for volume</h2><p>Run a finger up the right edge and it gets louder. Set the left edge to change the screen brightness.</p></div></div></div>
+    <div class="part" id="taps"><div class="wrap"><div class="in"><h2>Tap to change the song</h2><p>Left goes back, the middle plays or pauses, right skips. The trackpad has nine areas, and you choose what each one does.</p></div></div></div>
+    <div class="part" id="circle"><div class="wrap"><div class="in"><h2>Draw a circle, get a screenshot</h2><p>Draw it anywhere on the trackpad, in either direction. It does not need to be perfect.</p></div></div></div>
+    <div class="part" id="shapes"><div class="wrap"><div class="in"><h2>Make up your own shapes</h2><p>Draw a V to lock your Mac, or a Z to open an app or website. A shape can also snap a window to one side or run an Apple Shortcut.</p></div></div></div>
   </div>
 </header>
 
 <main>
+<section class="fix"><div class="wrap">
+  <h2>Small annoyances, fixed on the trackpad</h2>
+  <ul>
+    <li><p class="was">You want the next song, so you leave your work, find the music app, click, and come back.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="134" cy="53" r="7" fill="#db5a2c" stroke="none"/><circle cx="134" cy="53" r="16" stroke-width="3" opacity=".5"/></g></svg><div class="now"><b>Tap the right side</b>The song changes and you never leave what you were doing. <a href="#taps">Try it on the laptop</a></div></li>
+    <li><p class="was">A screenshot needs three keys at once, and you never remember which three.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M108 34A31 31 0 1 0 115 56"/></g></svg><div class="now"><b>Draw a circle</b>Anywhere on the trackpad, and it does not have to be neat. <a href="#circle">Try it on the laptop</a></div></li>
+    <li><p class="was">A volume or brightness key is broken, stuck or missing.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M150 84V26M141 35l9-10 9 10"/></g></svg><div class="now"><b>Slide along the edge</b>Your trackpad does the missing key's job. <a href="#edge">Try it on the laptop</a></div></li>
+    <li><p class="was">You walk away from your desk and forget to lock the Mac.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M58 28L84 78 110 28"/></g></svg><div class="now"><b>Draw a V</b>Save the shape once in Settings, and one quick V locks it. <a href="#shapes">Try it on the laptop</a></div></li>
+    <li><p class="was">Putting two windows side by side means dragging corners around.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="53" r="7" fill="#db5a2c" stroke="none"/><circle cx="34" cy="53" r="16" stroke-width="3" opacity=".5"/><circle cx="134" cy="53" r="7" fill="#db5a2c" stroke="none"/><circle cx="134" cy="53" r="16" stroke-width="3" opacity=".5"/></g></svg><div class="now"><b>Tap left, tap right</b>Give two areas the window actions, and each tap fills one half of the screen.</div></li>
+    <li><p class="was">Gestures are handy until they get in the way of a game or a drawing app.</p><svg viewBox="0 0 168 116" aria-hidden="true"><rect y="10" width="168" height="106" rx="15" fill="#05212b"/><rect width="168" height="106" rx="15" fill="#14404d"/><rect x="5" y="5" width="158" height="96" rx="11" fill="#c3d0d2"/><g fill="none" stroke="#db5a2c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M70 32V74M98 32V74" stroke-width="11"/></g></svg><div class="now"><b>Pause it in that app</b>Do it once from the menu bar. It switches itself back on when you leave the app.</div></li>
+  </ul>
+</div></section>
+
 <section class="steps" id="install"><div class="wrap">
   <h2>Install it in two minutes</h2>
   <p class="why">Step 3 is there because this free app has not been through Apple's paid developer check. You only do it once.</p>
@@ -110,6 +161,19 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
     <li><i aria-hidden="true">4</i><div><b>Allow Accessibility</b><span>The app needs this to press the volume, music and screenshot keys for you.</span></div></li>
     <li><i aria-hidden="true">5</i><div><b>Click ◉ in the menu bar</b><span>Open Settings there and choose your gestures.</span></div></li>
   </ol>
+</div></section>
+
+<section class="faq"><div class="wrap">
+  <h2>Questions people ask</h2>
+  <div>
+    <details><summary>Is it really free?</summary><p>Yes. There is no trial, no account and no adverts.</p></details>
+    <details><summary>Will scrolling and clicking still work as normal?</summary><p>Yes. The app tells your gestures apart from everyday scrolling and clicking, and you can change how sensitive it is.</p></details>
+    <details><summary>Which Macs does it work on?</summary><p>Any Mac with macOS 11 or newer, with an Apple or Intel chip. It works with the built-in trackpad and Apple's Magic Trackpad.</p></details>
+    <details><summary>Why does my Mac say it cannot check the app?</summary><p>Apple charges developers a yearly fee for that check, and this free app has not paid it. You approve the app once in System Settings, under Privacy &amp; Security, with Open Anyway. The code is public, so anyone can read what it does.</p></details>
+    <details><summary>Does it collect anything about me?</summary><p>No. Your touches, drawings and settings stay on your Mac. The app goes online only to look for a new version.</p></details>
+    <details><summary>How do I turn off gestures in a game?</summary><p>Click ◉ in the menu bar while the game is in front and choose Pause in that app.</p></details>
+    <details><summary>How do I remove it?</summary><p>Quit it from the menu bar, then move Trackpad Gestures from Applications to the Bin.</p></details>
+  </div>
 </div></section>
 
 <section class="up"><div class="wrap">
@@ -129,6 +193,7 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
 (function(){var b=document.getElementById('upd'),t=document.getElementById('said'),n=0,run;
 b.onclick=function(){if(run)return;n=0;b.classList.add('held');t.textContent='This is only a demo. Nothing is being installed.';
 run=setInterval(function(){n+=4;if(n<100){b.textContent='Updating '+n+'%';return}clearInterval(run);b.classList.remove('held');b.textContent='Updated';t.textContent='That is all there is to it.';setTimeout(function(){run=0;b.textContent='Update'},2600)},45)}})();
+fetch('https://api.github.com/repos/shaurya8688/Trackpad-Gestures/releases?per_page=100').then(function(r){return r.ok?r.json():[]}).then(function(l){var n=0;l.forEach(function(r){r.assets.forEach(function(a){n+=a.download_count})});if(n>=25){var c=document.getElementById('count');c.textContent=n.toLocaleString()+' downloads so far';c.hidden=false}}).catch(function(){});
 </script>
 <script src="scene.js" defer></script>
 </body>

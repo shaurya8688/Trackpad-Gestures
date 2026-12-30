@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Downloads of Trackpad Gestures</title><link rel="icon" href="icon.png">
+<style>@font-face{font-family:Familjen;src:url(font.woff2) format("woff2");font-weight:400 700}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0d4350,#02222e 70%);color:#eef4f4;font:18px/1.5 Familjen,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:72px 28px}h1{font-size:24px;margin:0;font-weight:700}#n{font-size:clamp(90px,22vw,170px);line-height:1;font-weight:700;letter-spacing:-.04em;margin:12px 0 28px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;color:#c3d8db}td,th{padding:12px 0;border-top:1px solid #ffffff26}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}p{color:#c3d8db;margin-top:28px}</style></head>
+<body><main><h1>Downloads from the website</h1><div id="n" aria-live="polite">…</div>
+<table><thead><tr><th>Version</th><th>Published</th><th>Downloads</th></tr></thead><tbody id="t"></tbody></table>
+<p id="note">Counted by GitHub each time someone presses Download. One person downloading twice counts as two. Presses of the Update button inside the app are not counted.</p></main>
+<script>fetch('https://api.github.com/repos/shaurya8688/Trackpad-Gestures/releases?per_page=100').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){var n=0,t=document.getElementById('t');l.forEach(function(r){var c=0;r.assets.forEach(function(a){c+=a.download_count});n+=c;var w=document.createElement('tr');[r.tag_name.replace(/^v/,''),new Date(r.published_at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),c.toLocaleString()].forEach(function(x){var d=document.createElement('td');d.textContent=x;w.appendChild(d)});t.appendChild(w)});document.getElementById('n').textContent=n.toLocaleString()}).catch(function(){document.getElementById('n').textContent='?';document.getElementById('note').textContent='The numbers could not be loaded. GitHub allows a limited number of checks an hour, so try again later.'});</script></body></html>

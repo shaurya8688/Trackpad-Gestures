@@ -2,7 +2,7 @@ name: Build the app and publish the website
 on:
   push: { branches: [main] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   publish:
@@ -49,6 +49,12 @@ jobs:
       - name: Test a real update
         timeout-minutes: 3
         run: scripts/test-update.sh "$SIGN_ID"
+      - name: Put the download where GitHub counts it
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V="$(cat VERSION)"
+          # An existing release is left alone, because replacing its file would set its count back to zero.
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" "build/web/Trackpad-Gestures-$V.zip" --target "$GITHUB_SHA" --title "Version $V" --notes-file NOTES.txt
       - uses: actions/upload-pages-artifact@v5
         with: { path: build/web }
       - id: deploy
