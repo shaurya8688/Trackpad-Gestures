@@ -19,7 +19,9 @@ jobs:
         run: |
           [ -n "$KEY" ] || { echo "::error::Add the SIGNING_KEY secret first (see README)"; exit 1; }
           cd "$RUNNER_TEMP"
-          echo "$KEY" | base64 --decode > key.p12
+          KEY="$(printf %s "$KEY" | tr -d '[:space:]')"
+          printf %s "$KEY" | base64 --decode > key.p12 2>/dev/null && [ "${#KEY}" = 3384 ] || {
+            echo "::error::SIGNING_KEY is not the text from signing-key.txt: it has ${#KEY} characters and should have 3384"; exit 1; }
           security create-keychain -p ci ci.keychain
           security set-keychain-settings ci.keychain
           security unlock-keychain -p ci ci.keychain
