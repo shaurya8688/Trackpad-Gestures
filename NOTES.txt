@@ -1,1 +1,1 @@
-Update button, so new versions install in one press.
+On-screen messages, clicks you can feel in the trackpad, pause in chosen apps, and new actions: snap windows, open websites, run Shortcuts, copy and paste.
