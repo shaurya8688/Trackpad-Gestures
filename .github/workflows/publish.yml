@@ -6,7 +6,7 @@ permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: check, cancel-in-progress: false }
 jobs:
   publish:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - id: pages
