@@ -64,6 +64,54 @@ h2{font-size:clamp(34px,4.2vw,60px);line-height:1.02;letter-spacing:-.03em;font-
 .sound:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #7fb3bf,0 2px 0 #03171f}
 .flat .tip,.flat .sound{display:none}
 
+.film-sec{background:#cdd5d6;padding:0 0 130px}
+.film-sec h2{max-width:20ch}
+.film-sec .why{margin-bottom:48px}
+.film-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:44px;align-items:start}
+#film{border-radius:24px;padding:14px 14px 16px;background:linear-gradient(165deg,#1d5362,#0a2f3b);box-shadow:inset 0 2px 0 #7fb3bf,0 14px 0 #05212b,0 44px 50px -8px #0a273180}
+.frame{position:relative;aspect-ratio:960/600;overflow:hidden;border-radius:13px;background:#02222e}
+.screen{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;transform:scale(var(--z,1));font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1c2529;background:linear-gradient(#0f5b6c,#58a9ab 55%,#f1b58c 74%,#0e4552 74.2%,#062b36);user-select:none;-webkit-user-select:none;cursor:pointer}
+.screen *{box-sizing:border-box}
+.mbar{position:absolute;inset:0 0 auto;height:28px;background:#021a2299;color:#fff;display:flex;align-items:center;gap:18px;padding:0 16px;font-weight:600;font-size:14px}
+.mbar span:nth-child(1){font-weight:700}.mbar .m-icon{margin-left:auto;padding:2px 8px;border-radius:5px;opacity:0;transition:opacity .4s}.live .m-icon{opacity:1}.menu .m-icon{background:#ffffff40}
+.win{position:absolute;border-radius:13px;background:#f5f7f7;box-shadow:0 0 0 1px #0003,0 24px 50px #0009;overflow:hidden;transition:opacity .28s,transform .28s}
+.dots{display:flex;gap:8px;padding:14px}.dots i{width:12px;height:12px;border-radius:50%;background:#f0645a}.dots i+i{background:#f3bd4e}.dots i+i+i{background:#5fc454}
+.finder{left:90px;top:84px;width:480px;height:310px}.finder b{position:absolute;left:92px;top:10px;font-size:15px}
+.finder .g{display:flex;gap:26px;padding:26px 34px;text-align:center;font-size:13.5px}.finder .g div{width:112px}.finder .g img,.finder .g u{display:block;width:84px;height:84px;margin:0 auto 6px}.finder .g u{border-radius:20px;background:linear-gradient(160deg,#c6d2d5,#9fb0b5);transform:scale(.82)}
+.f-app{border-radius:12px;padding:6px 0}.launch .f-app,.warn .f-app{background:#1a6fd62e}
+.hide{opacity:0;transform:scale(.94);pointer-events:none}
+.warn .w-warn,.sure .w-sure,.open .w-set,.touch .w-touch{opacity:1;transform:none}
+.dlg{left:346px;top:128px;width:290px;padding:22px 20px 18px;background:#eef1f1f7;z-index:3}
+.dlg img{width:62px;height:62px;display:block;margin-bottom:12px}.dlg h4{margin:0 0 8px;font-size:16.5px;line-height:1.25}.dlg p{margin:0 0 16px;font-size:14px;line-height:1.4;color:#3b484d}
+.bt{display:block;text-align:center;border-radius:9px;padding:8px 12px;font-weight:600;font-size:14.5px;background:#d6dcdd}.bt.blue{background:#1f78e0;color:#fff}.row2{display:flex;gap:9px}.row2 .bt{flex:1}.stack .bt{margin-top:8px}
+.b-bin{position:relative;transition:opacity .3s}.nobin .b-bin{opacity:.45}.b-bin:after{content:"";position:absolute;left:8%;right:100%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#d0341d;transition:right .35s}.nobin .b-bin:after{right:8%}
+.nobin .b-done,.offer .b-any,.sure .b-any2,.ask .b-sw{box-shadow:0 0 0 3.5px #db5a2c}
+.set{left:176px;top:62px;width:690px;height:430px;z-index:1}.set .side{position:absolute;inset:0 auto 0 0;width:212px;background:#e3e8e9;border-right:1px solid #0001;font-size:14px}.set .side p{margin:0 10px;padding:7px 12px;border-radius:7px}.set .side p i{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:9px;vertical-align:-4px;background:#8ba0a6}.priv .s-priv{background:#1f78e0;color:#fff}.priv .s-priv i{background:#fff}
+.s-body{position:absolute;inset:0 0 0 212px;overflow:hidden}.s-body>div{position:absolute;inset:0;padding:18px 24px;transition:opacity .25s}.s-body h5{margin:0 0 14px;font-size:18px}
+.p-gen{opacity:1}.priv .p-gen{opacity:0}.p-priv,.p-acc{opacity:0}.priv .p-priv{opacity:1}.ask .p-priv{opacity:0!important}.ask .p-acc{opacity:1}
+.roll{transition:transform 1.1s cubic-bezier(.5,0,.2,1)}.down .roll{transform:translateY(-262px)}
+.card{background:#fff;border-radius:10px;box-shadow:0 0 0 1px #00000012;margin-bottom:16px}.card p{margin:0;padding:12px 14px;border-top:1px solid #0000000f;font-size:14px}.card p:first-child{border:0}
+.blocked{display:flex;gap:14px;align-items:center;padding:14px}.blocked span{flex:1;font-size:14px}.blocked .bt{padding:7px 13px;white-space:nowrap}
+.acc{display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:600}.acc img{width:34px;height:34px}.acc span{flex:1}.b-sw{width:46px;height:26px;border-radius:13px;background:#b8c3c6;position:relative;transition:background .25s}.b-sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .25s}.granted .b-sw{background:#34b457}.granted .b-sw:after{transform:translateX(20px)}
+.w-sure{left:400px;top:120px}.w-touch{left:420px;top:176px;width:250px;text-align:center;z-index:4}.b-touch{width:66px;height:66px;margin:4px auto 14px;border-radius:50%;background:repeating-radial-gradient(circle at 50% 62%,#e2602f 0 3px,#fbe6dc 3px 8px)}
+.drop{left:auto;right:92px;top:32px;width:220px;padding:7px;z-index:5;font-size:14px;opacity:0;transform:translateY(-6px)}.menu .drop{opacity:1;transform:none}.drop p{margin:0;padding:6px 10px;border-radius:6px}.drop .m-set{background:#1f78e0;color:#fff}
+.dock{position:absolute;left:50%;bottom:12px;margin-left:-130px;width:260px;height:66px;border-radius:20px;background:#ffffff4d;display:flex;gap:11px;align-items:center;justify-content:center}.dock i{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#dbe5e7,#a4b6bb)}.dock .d-set{background:radial-gradient(circle,#5c6d73 0 6px,#e8eeef 6.5px 10px,#5c6d73 10.5px 14px,#c7d2d5 14.5px)}
+.ptr{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;z-index:9;background:radial-gradient(circle at 34% 28%,#ffc7ad,#e2602f 45%,#a93d14);box-shadow:0 8px 12px #0007;transition:transform .9s cubic-bezier(.45,0,.15,1)}.ptr:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:4px solid #e2602f;opacity:0}.ptr.hit:after{animation:tapd .35s}@keyframes tapd{0%{opacity:.9;transform:scale(.8)}100%{opacity:.1;transform:scale(1.9)}}
+.big{position:absolute;inset:0;z-index:4;border:0;cursor:pointer;background:#02222ea6;color:#fff;font-weight:700;font-size:clamp(20px,2.4vw,30px);display:grid;place-items:center;align-content:center;gap:20px;line-height:1.2;padding:0 20px}.big i{display:grid;place-items:center;width:96px;height:96px;border-radius:28px;background:linear-gradient(165deg,#ee7a4c,var(--coral) 55%,#c94c20);box-shadow:inset 0 1.5px 0 #ffd2bd,0 10px 0 var(--rust),0 26px 30px #000a}.big i:after{content:"";margin-left:8px;border-left:32px solid #fff;border-top:20px solid transparent;border-bottom:20px solid transparent}
+.on .big{display:none}
+.cap{min-height:2.7em;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:clamp(18px,2vw,25px);line-height:1.3;padding:14px 10px 8px;margin:0!important}
+.ctl{display:flex;align-items:center;gap:16px;padding:4px 8px 0;color:var(--mist);font-size:15px;font-variant-numeric:tabular-nums}
+.ctl .go{border:0;cursor:pointer;color:#fff;font-weight:700;font-size:16px;min-width:104px;padding:9px 14px;border-radius:11px;background:linear-gradient(165deg,#2d6675,#134654);box-shadow:inset 0 1.5px 0 #7fb3bf,0 4px 0 #03171f}
+.ctl input{flex:1;min-width:0;appearance:none;-webkit-appearance:none;height:8px;border-radius:4px;background:linear-gradient(90deg,#e2602f var(--p,0%),#ffffff33 var(--p,0%));cursor:pointer}.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0008}.ctl input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
+#film-steps{display:block;counter-reset:s}
+#film-steps li{display:block;padding:0}
+#film-steps button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;color:var(--soft);padding:15px 18px;border-radius:14px;font-size:18px;line-height:1.35}
+#film-steps button b{display:inline;font-size:19px;color:var(--ink);margin:0}#film-steps button[aria-current=step]{background:#eef2f2;box-shadow:0 5px 0 #a9b7ba}
+.share{margin-top:22px;padding:0 18px;color:var(--soft);font-size:16px}
+.note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;width:min(620px,calc(100vw - 28px));background:#fff;color:var(--ink);border-radius:18px;padding:18px 22px;box-shadow:0 7px 0 #9fb3b7,0 26px 50px #000a;display:flex;gap:18px;align-items:center;font-size:17px;line-height:1.4}.note[hidden]{display:none}.note p{flex:1}.note a{color:#a83c14;font-weight:700}.note button{border:0;background:#dfe6e7;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+@media(max-width:1000px){.film-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.film-sec{padding-bottom:84px}#film{padding:8px 8px 12px;border-radius:18px;margin:0 -8px}.big i{width:72px;height:72px;border-radius:22px}.big i:after{border-left-width:24px;border-top-width:15px;border-bottom-width:15px}.time{display:none}}
+
 .fix{background:linear-gradient(#dfe5e5,#e6eaea);padding:120px 0}
 .fix h2{max-width:17ch;margin-bottom:56px}
 .fix ul{list-style:none}
@@ -81,7 +129,7 @@ h2{font-size:clamp(34px,4.2vw,60px);line-height:1.02;letter-spacing:-.03em;font-
 .faq details:last-child{border-bottom:1px solid #a7b5b8}
 .faq summary{cursor:pointer;font-weight:700;font-size:21px;line-height:1.3}
 .faq details p{color:var(--soft);margin-top:10px;max-width:62ch}
-.steps{background:var(--metal);background:linear-gradient(#e6eaea,#cdd5d6);padding:120px 0 130px}
+.steps{background:linear-gradient(#e6eaea,#cdd5d6);padding:120px 0 110px}
 .steps h2{max-width:14ch}
 .why{margin:20px 0 64px;color:var(--soft);max-width:56ch}
 ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px}
@@ -128,7 +176,7 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
       <h1>Your trackpad can do more than click</h1>
       <p class="lead">Slide, tap or draw on it to control your Mac. No keyboard shortcuts to remember.</p>
       <a class="key" href="https://github.com/shaurya8688/Trackpad-Gestures/releases/download/v{{VERSION}}/Trackpad-Gestures-{{VERSION}}.zip">Download for Mac, free</a>
-      <p class="small">Version {{VERSION}}. Needs macOS 11 or newer. <a href="#install">How to install</a></p>
+      <p class="small">Version {{VERSION}}. Needs macOS 11 or newer. <a href="#install">How to install</a>. <a href="#not-opened">Mac says “Not Opened”?</a></p>
       <p class="small count" id="count" hidden></p>
     </div></div></div>
     <div class="part" id="edge"><div class="wrap"><div class="in"><h2>Slide the edge for volume</h2><p>Run a finger up the right edge and it gets louder. Set the left edge to change the screen brightness.</p></div></div></div>
@@ -157,10 +205,46 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
   <ol>
     <li><i aria-hidden="true">1</i><div><b>Download it</b><span>Double-click the file if your Mac does not unpack it by itself.</span></div></li>
     <li><i aria-hidden="true">2</i><div><b>Drag it into Applications</b><span>It needs to be there to update itself.</span></div></li>
-    <li><i aria-hidden="true">3</i><div><b>Open and approve it</b><span>When your Mac says it cannot check the app, click Done. In System Settings, choose Privacy &amp; Security, scroll down and click Open Anyway.</span></div></li>
+    <li><i aria-hidden="true">3</i><div><b>Open and approve it</b><span>When your Mac says it cannot check the app, click Done, not Move to Bin. Then <a href="#not-opened">watch the short fix</a>.</span></div></li>
     <li><i aria-hidden="true">4</i><div><b>Allow Accessibility</b><span>The app needs this to press the volume, music and screenshot keys for you.</span></div></li>
     <li><i aria-hidden="true">5</i><div><b>Click ◉ in the menu bar</b><span>Open Settings there and choose your gestures.</span></div></li>
   </ol>
+</div></section>
+
+<section class="film-sec" id="not-opened"><div class="wrap">
+  <h2>Does your Mac say “Not Opened”?</h2>
+  <p class="why">Nothing is wrong with your download. Watch the fix, or press a step to jump to it.</p>
+  <div class="film-grid">
+    <div id="film" role="group" aria-label="Video: how to open Trackpad Gestures when your Mac says Not Opened">
+      <div class="frame">
+        <div class="screen" aria-hidden="true">
+          <div class="mbar"><span>Finder</span><span>File</span><span>Edit</span><span class="m-icon">◉</span><span>9:41</span></div>
+          <div class="win finder"><div class="dots"><i></i><i></i><i></i></div><b>Applications</b><div class="g"><div><u></u>Photos</div><div class="f-app"><img src="icon.png" alt="">Trackpad Gestures</div><div><u></u>Notes</div></div></div>
+          <div class="win set hide w-set"><div class="side"><div class="dots"><i></i><i></i><i></i></div><p><i></i>General</p><p><i></i>Appearance</p><p><i></i>Desktop</p><p><i></i>Displays</p><p class="s-priv"><i></i>Privacy &amp; Security</p><p><i></i>Notifications</p><p><i></i>Sound</p></div>
+            <div class="s-body"><div class="p-gen"><h5>General</h5><div class="card"><p>About</p><p>Software Update</p><p>Storage</p></div></div>
+              <div class="p-priv"><div class="roll"><h5>Privacy &amp; Security</h5><div class="card"><p>Location Services</p><p>Calendars</p><p>Contacts</p><p>Photos</p><p>Accessibility</p><p>Camera</p></div><h5>Security</h5><div class="card"><p>Allow applications from: App Store &amp; Known Developers</p><div class="blocked"><span>"Trackpad Gestures" was blocked to protect your Mac.</span><span class="bt b-any" style="flex:none">Open Anyway</span></div></div><div class="card"><p>FileVault</p><p>Lockdown Mode</p></div></div></div>
+              <div class="p-acc"><h5>Accessibility</h5><p style="font-size:14px;margin:0 0 14px;color:#3b484d">Allow the apps below to control your computer.</p><div class="card"><div class="acc"><img src="icon.png" alt=""><span>Trackpad Gestures</span><div class="b-sw"></div></div></div></div></div></div>
+          <div class="win dlg hide w-warn"><img src="icon.png" alt=""><h4>“Trackpad Gestures” Not Opened</h4><p>Apple could not verify "Trackpad Gestures" is free of malware that may harm your Mac or compromise your privacy.</p><div class="row2"><span class="bt b-done">Done</span><span class="bt blue b-bin">Move to Bin</span></div></div>
+          <div class="win dlg hide w-sure stack"><img src="icon.png" alt=""><h4>Open “Trackpad Gestures”?</h4><p>Apple is not able to verify that it is free from malware.</p><span class="bt b-any2">Open Anyway</span><span class="bt">Move to Bin</span><span class="bt">Done</span></div>
+          <div class="win dlg hide w-touch"><div class="b-touch"></div><h4>Privacy &amp; Security</h4><p>Touch ID or enter your password to allow this.</p></div>
+          <div class="win drop"><p>Last gesture: none yet</p><p class="m-set">Settings…</p><p>Gestures on</p></div>
+          <div class="dock"><i></i><i></i><i class="d-set"></i><i></i></div>
+          <div class="ptr"></div>
+        </div>
+        <button class="big" type="button"><i></i>Watch the fix, 37 seconds</button>
+      </div>
+      <p class="cap" aria-live="polite"></p>
+      <div class="ctl"><button class="go" type="button">Play</button><input type="range" min="0" max="37" step="0.1" value="0" aria-label="Position in the video"><span class="time"></span></div>
+    </div>
+    <div><ol id="film-steps">
+      <li><button type="button"><b>See the warning.</b> It is normal for this app.</button></li>
+      <li><button type="button"><b>Click Done.</b> Do not click Move to Bin.</button></li>
+      <li><button type="button"><b>Open System Settings,</b> then Privacy &amp; Security. Scroll down to Security.</button></li>
+      <li><button type="button"><b>Click Open Anyway,</b> then confirm with Touch ID or your password.</button></li>
+      <li><button type="button"><b>Switch on Accessibility</b> for Trackpad Gestures.</button></li>
+      <li><button type="button"><b>Find ◉ in the menu bar.</b> You are ready.</button></li>
+    </ol><p class="share">No Open Anyway button? Open the app once more, click Done, and look again. It only shows for a while.</p></div>
+  </div>
 </div></section>
 
 <section class="faq"><div class="wrap">
@@ -188,6 +272,7 @@ ol span{display:block;color:var(--soft);font-size:17px;line-height:1.5}
   </div>
 </div></section>
 </main>
+<div class="note" id="note" role="status" hidden><p><b>Your download has started.</b> If your Mac says “Not Opened”, click Done, not Move to Bin. <a href="#not-opened">Watch the fix</a></p><button type="button">Close</button></div>
 <footer class="last"><div class="wrap"><span>Made by Shaurya Verma</span><a href="https://github.com/shaurya8688/Trackpad-Gestures">See the code on GitHub</a></div></footer>
 <script>
 (function(){var b=document.getElementById('upd'),t=document.getElementById('said'),n=0,run;
@@ -195,6 +280,7 @@ b.onclick=function(){if(run)return;n=0;b.classList.add('held');t.textContent='Th
 run=setInterval(function(){n+=4;if(n<100){b.textContent='Updating '+n+'%';return}clearInterval(run);b.classList.remove('held');b.textContent='Updated';t.textContent='That is all there is to it.';setTimeout(function(){run=0;b.textContent='Update'},2600)},45)}})();
 fetch('https://api.github.com/repos/shaurya8688/Trackpad-Gestures/releases?per_page=100').then(function(r){return r.ok?r.json():[]}).then(function(l){var n=0;l.forEach(function(r){r.assets.forEach(function(a){n+=a.download_count})});if(n>=25){var c=document.getElementById('count');c.textContent=n.toLocaleString()+' downloads so far';c.hidden=false}}).catch(function(){});
 </script>
+<script src="fix.js" defer></script>
 <script src="scene.js" defer></script>
 </body>
 </html>
