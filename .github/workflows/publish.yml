@@ -1,13 +1,12 @@
 name: Build the app and publish the website
 on:
-  push: { branches: [main] }
+  push: { branches: [check] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: false }
+concurrency: { group: check, cancel-in-progress: false }
 jobs:
   publish:
     runs-on: macos-latest
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       - id: pages
@@ -15,13 +14,11 @@ jobs:
       - name: Test the gestures
         run: clang -O2 app/test.c -Iapp -o "$RUNNER_TEMP/t" && "$RUNNER_TEMP/t"
       - name: Load the signing key
-        env: { KEY: "${{ secrets.SIGNING_KEY }}" }
         run: |
-          [ -n "$KEY" ] || { echo "::error::Add the SIGNING_KEY secret first (see README)"; exit 1; }
           cd "$RUNNER_TEMP"
-          KEY="$(printf %s "$KEY" | tr -d '[:space:]')"
-          printf %s "$KEY" | base64 --decode > key.p12 2>/dev/null && [ "${#KEY}" = 3384 ] || {
-            echo "::error::SIGNING_KEY is not the text from signing-key.txt: it has ${#KEY} characters and should have 3384"; exit 1; }
+          printf '[req]\ndistinguished_name=d\nx509_extensions=x\nprompt=no\n[d]\nCN=Trackpad Gestures\n[x]\nbasicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning\n' > c.cnf
+          /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 30 -config c.cnf
+          /usr/bin/openssl pkcs12 -export -inkey k.pem -in c.pem -name "Trackpad Gestures" -passout pass:trackpad -out key.p12
           security create-keychain -p ci ci.keychain
           security set-keychain-settings ci.keychain
           security unlock-keychain -p ci ci.keychain
@@ -41,7 +38,3 @@ jobs:
       - name: Test a real update
         env: { UNTRUST: 'sudo security remove-trusted-cert -d "$RUNNER_TEMP/cert.pem"' }
         run: scripts/test-update.sh "Trackpad Gestures"
-      - uses: actions/upload-pages-artifact@v5
-        with: { path: build/web }
-      - id: deploy
-        uses: actions/deploy-pages@v5
