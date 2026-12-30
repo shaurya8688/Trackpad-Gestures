@@ -5,10 +5,20 @@ on:
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
-  publish:
+  look:                                      # a new app is built only when VERSION has no release yet
+    runs-on: ubuntu-latest
+    outputs: { new: "${{ steps.v.outputs.new }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if gh release view "v$(cat VERSION)" >/dev/null 2>&1; then echo "new=no"; else echo "new=yes"; fi | tee -a "$GITHUB_OUTPUT"
+  app:
+    needs: look
+    if: needs.look.outputs.new == 'yes'
     runs-on: macos-latest
     timeout-minutes: 20
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       - id: pages
@@ -43,8 +53,6 @@ jobs:
       - name: Build
         run: |
           scripts/build.sh "$(cat VERSION)" "${{ steps.pages.outputs.base_url }}/" "$SIGN_ID" build
-          cp -R site build/web
-          sed -i "" "s/{{VERSION}}/$(cat VERSION)/g" build/web/index.html
           scripts/package.sh build "$(cat VERSION)" "$(cat NOTES.txt)" build/web
       - name: Test a real update
         timeout-minutes: 3
@@ -55,6 +63,32 @@ jobs:
           V="$(cat VERSION)"
           # An existing release is left alone, because replacing its file would set its count back to zero.
           gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" "build/web/Trackpad-Gestures-$V.zip" --target "$GITHUB_SHA" --title "Version $V" --notes-file NOTES.txt
+      - uses: actions/upload-artifact@v7
+        with: { name: app, path: build/web/*.zip }
+  site:                                      # needs no Mac, so website changes go out quickly
+    needs: [look, app]
+    if: ${{ !cancelled() && needs.look.result == 'success' && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - if: needs.app.result == 'success'
+        uses: actions/download-artifact@v8
+        with: { name: app, path: zip }
+      - name: Put the website together
+        env: { GH_TOKEN: "${{ github.token }}", BASE: "${{ steps.pages.outputs.base_url }}" }
+        run: |
+          V="$(cat VERSION)"; Z="Trackpad-Gestures-$V.zip"; mkdir -p zip
+          # Reuse the copy already on the website: taking it from the release would add to the download count.
+          [ -f "zip/$Z" ] || curl -fsSL -o "zip/$Z" "$BASE/$Z" || gh release download "v$V" -p "$Z" -D zip --clobber
+          unzip -p "zip/$Z" "Trackpad Gestures.app/Contents/Info.plist" | grep -A1 CFBundleShortVersionString | grep -q "<string>$V</string>" || { echo "::error::The app file is not version $V"; exit 1; }
+          mkdir -p build; cp -R site build/web; cp "zip/$Z" build/web/
+          sed -i "s/{{VERSION}}/$V/g" build/web/index.html
+          python3 -c 'import json, sys; print(json.dumps({"version": sys.argv[1], "file": sys.argv[2], "notes": open("NOTES.txt").read().strip()}, indent=1))' "$V" "$Z" > build/web/latest.json
+          cat build/web/latest.json
       - uses: actions/upload-pages-artifact@v5
         with: { path: build/web }
       - id: deploy
